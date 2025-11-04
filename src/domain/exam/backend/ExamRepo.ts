@@ -3,6 +3,7 @@
 import { ExamRepo } from './ExamRepo.interface';
 import { Exam } from '../types';
 import { getDatabase } from '@/lib/shared/database/sqlite';
+import fs from 'fs/promises';
 
 export class SqliteExamRepo implements ExamRepo {
   private db = getDatabase();
@@ -59,7 +60,6 @@ export class SqliteExamRepo implements ExamRepo {
     ).run(new Date().toISOString(), userId);
     
     // 파일 삭제 (비동기이므로 await 없이 처리)
-    const fs = require('fs').promises;
     rows.forEach(async (row: any) => {
       try {
         await fs.unlink(row.file_path);

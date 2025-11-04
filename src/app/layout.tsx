@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Sans_KR, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import AuthSessionProvider from "@/components/AuthSessionProvider";
+import DashboardFloatingButton from "@/components/DashboardFloatingButton";
+import { TutorialMission } from "@/components/TutorialMission";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,6 +46,8 @@ export default function RootLayout({
         <AuthSessionProvider>
           {children}
         </AuthSessionProvider>
+        <DashboardFloatingButton />
+        <TutorialMission />
       </body>
     </html>
   );

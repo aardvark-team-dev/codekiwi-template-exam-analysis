@@ -217,7 +217,10 @@ export class AnalysisService {
     - keyFindings: 핵심 분석 결과 (긍정/부정/중립)
     - recommendations: 교사/학생/학부모용 제언
 
-한국 학원 환경에 맞게 구체적이고 실용적으로 작성해주세요.
+**중요**: 
+- 한국 학원 환경에 맞게 구체적이고 실용적으로 작성해주세요.
+- 각 섹션은 간결하고 핵심적인 내용으로 작성하되, 전체 응답은 5000자 이내로 작성해주세요.
+- JSON 형식을 완전히 준수하여 응답을 완성해주세요.
 `;
 
     try {
@@ -246,7 +249,7 @@ export class AnalysisService {
           json_schema: this.getAnalysisSchema()
         } as any,
         temperature: 0.7,
-        max_tokens: 32000  // 토큰 수 증가
+        max_tokens: 8192  // Gemini 2.5 Pro의 최대 출력 토큰
       });
 
       const content = response.choices[0].message.content;

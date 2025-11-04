@@ -1,20 +1,31 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { requestStorageAccessIfNeeded, getStorageAccessStatus } from '@/lib/storage-access'
 
-export default function SignUpPage() {
+function SignUpForm() {
   const router = useRouter()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [showIframeNotice, setShowIframeNotice] = useState(false)
+
+  // iframe 환경 확인
+  useEffect(() => {
+    getStorageAccessStatus().then((status) => {
+      if (status.isInIframe && !status.hasAccess) {
+        setShowIframeNotice(true)
+      }
+    })
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,6 +33,15 @@ export default function SignUpPage() {
     setError(null)
 
     try {
+      // 🔥 Storage Access API 권한 요청 (iframe 환경에서만)
+      const hasAccess = await requestStorageAccessIfNeeded()
+      
+      if (!hasAccess) {
+        setError('쿠키 접근 권한이 필요합니다. 브라우저 설정을 확인해주세요.')
+        setIsLoading(false)
+        return
+      }
+
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: {
@@ -56,6 +76,11 @@ export default function SignUpPage() {
           <CardDescription className="text-white/60">시작하기 위해 아래 정보를 입력해주세요.</CardDescription>
         </CardHeader>
         <CardContent>
+          {showIframeNotice && (
+            <div className="mb-4 rounded-md border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">
+              ℹ️ 처음 가입 시 브라우저가 쿠키 사용 권한을 요청할 수 있습니다.
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name" className="text-white/80">이름 (선택)</Label>
@@ -113,5 +138,24 @@ export default function SignUpPage() {
         </CardFooter>
       </Card>
     </div>
+  )
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={
+      <div className="relative min-h-screen flex items-center justify-center bg-neutral-950 text-white overflow-hidden">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
+          <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-white/5 blur-3xl"></div>
+        </div>
+        <div className="text-center relative z-10">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white/40 mx-auto mb-4"></div>
+          <p className="text-white/80">로딩 중...</p>
+        </div>
+      </div>
+    }>
+      <SignUpForm />
+    </Suspense>
   )
 }

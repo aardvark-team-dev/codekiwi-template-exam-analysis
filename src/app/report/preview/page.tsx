@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { AnalysisReport } from '@/domain/analysis/types.mock';
 import html2canvas from 'html2canvas';
 
-export default function ReportPreviewPage() {
+function ReportPreviewContent() {
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -217,5 +217,24 @@ export default function ReportPreviewPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ReportPreviewPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+          <Card className="w-96">
+            <CardContent className="p-8 text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
+              <p className="text-gray-600">페이지를 불러오는 중...</p>
+            </CardContent>
+          </Card>
+        </div>
+      }
+    >
+      <ReportPreviewContent />
+    </Suspense>
   );
 }

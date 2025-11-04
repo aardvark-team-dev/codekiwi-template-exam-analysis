@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { ProgressIndicator } from '@/components/analysis/ProgressIndicator';
 import { notificationManager } from '@/lib/utils/notification';
 import type { AnalysisProgress } from '@/domain/analysis/types';
 
-export default function AnalysisProgressPage() {
+function AnalysisProgressContent() {
   const [progress, setProgress] = useState<AnalysisProgress | null>(null);
   const [error, setError] = useState<string>('');
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
@@ -209,5 +209,24 @@ export default function AnalysisProgressPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AnalysisProgressPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+          <Card className="w-full max-w-md">
+            <CardContent className="p-6 text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4" />
+              <p className="text-gray-600">페이지를 불러오는 중...</p>
+            </CardContent>
+          </Card>
+        </div>
+      }
+    >
+      <AnalysisProgressContent />
+    </Suspense>
   );
 }
